@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reactjs-app
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: reactjs-app
+  template:
+    metadata:
+      labels:
+        app: reactjs-app
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution: # Try to avoid putting this pod on a node that already has reactjs-app, but if you can’t, it’s okay, Okay, I’ll break the rule app = reactjs-app 
+                                                            # so it will terminat the old reactjs-app or app = reactjs-app and create new oversoin  
+            - weight: 100 # weight is ONLY allowed with preferredDuringSchedulingIgnoredDuringExecution
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - reactjs-app # it will not pendding if all node have app=reactjs-app unless we use this requiredDuringSchedulingIgnoredDuringExecution , it will pending
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: reactjs-app
+          image: 69966/earthdx:78
+          ports:
+            - containerPort: 80

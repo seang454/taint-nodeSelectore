@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reactjs-app
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: reactjs-app
+  template:
+    metadata:
+      labels:
+        app: reactjs-app
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution: # Try to avoid putting this pod on a node that already has reactjs-app, but if you can’t, it’s is the problem with the rull app=reactjs-app
+            - labelSelector:
+              matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                    - reactjs-app # it will pendding if all node have app=reactjs-app unless we use this preferredDuringSchedulingIgnoredDuringExecution , it will not pending
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: reactjs-app
+          image: 69966/earthdx:78
+          ports:
+            - containerPort: 80

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-nodeselector-dpl
+spec:
+  replicas: 4 
+  selector:
+    matchLabels:
+      app: nginx-nodeselector-app
+  template:
+    metadata:
+      labels:
+        app: nginx-nodeselector-app
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: disktype
+                    operator: NotIn  
+                                    # Conceipt of this : we use operator NotIn mean that please this ngixn away from the node that have nvme distypes but schedule will select all avaible node that do not have dist type nvme 
+                                    # we use operator NotIn in order to make anti-affinity so it will running
+                                    #  but if we use operator In , it will be pending cuz we use # requiredDuringSchedulingIgnoredDuringExecution and  nvme din't lable      
+                    values: 
+                      - nvme 
+      containers:
+      - name: nginx-nodeselector-app
+        image: nginx:latest
+        ports:
+        - containerPort: 80

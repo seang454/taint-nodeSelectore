@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-affinity-dpl
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: nginx-affinity-app
+  template:
+    metadata:
+      labels:
+        app: nginx-affinity-app
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                - hdd
+                #   if the it do not muach it show like this Warning  FailedScheduling  43s   default-scheduler  0/5 nodes are available: 2 node(s) didn't match Pod's node affinity/selector, 3 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/5 nodes are available: 5 Preemption is not helpful for scheduling.
+      containers:
+      - name: nginx-affinity-container
+        image: nginx:latest
+        ports:
+        - containerPort: 80
